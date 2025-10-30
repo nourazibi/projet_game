@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Créer un jeu – GameForge</title>
+  <style>
+    body { background-color: #121212; color: #eee; font-family: "Segoe UI", Arial, sans-serif; margin: 0; padding: 0; }
+    header { background-color: #1f1f1f; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    header a { color: #eee; text-decoration: none; margin: 0 1rem; }
+    header a:hover { text-decoration: underline; }
+    .container { max-width: 900px; margin: 2rem auto; background-color: #1e1e1e; padding: 2rem; border-radius: 16px; box-shadow: 0 0 20px rgba(0,0,0,0.4); }
+    h1 { color: #f2a900; text-align: center; margin-bottom: 1rem; }
+    p.desc { text-align: center; color: #bbb; margin-bottom: 2rem; }
+    form { display: flex; flex-direction: column; gap: 1rem; }
+    label { font-weight: bold; color: #f2a900; }
+    input[type="text"], textarea, select { width: 100%; padding: 0.7rem; border: none; border-radius: 8px; background-color: #2b2b2b; color: #fff; font-size: 1rem; }
+    textarea { min-height: 100px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { outline: 2px solid #f2a900; }
+    button { background-color: #f2a900; color: #000; border: none; padding: 0.8rem; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.2s ease; width: 200px; align-self: center; }
+    button:hover { background-color: #ffbb33; transform: scale(1.03); }
+    .back-link { display: block; text-align: center; margin-top: 2rem; color: #f2a900; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Résultats IA */
+    .result { margin-top: 2rem; padding: 1.5rem; background-color: #2b2b2b; border-radius: 12px; }
+    .result h2 { color: #f2a900; margin-bottom: 1rem; text-align: center; }
+    .section { margin-bottom: 1.5rem; }
+    .section h3 { color: #ffbb33; margin-bottom: 0.5rem; }
+    .section pre { white-space: pre-wrap; background-color: #1a1a1a; padding: 1rem; border-radius: 8px; color: #eee; font-size: 0.95rem; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; background-color: #1a1a1a; border-radius: 8px; overflow: hidden; }
+    thead th { background-color: #f2a900; color: #000; padding: 0.8rem; text-align: left; }
+    tbody td { padding: 0.7rem; border-bottom: 1px solid #333; color: #eee; }
+    tbody tr:hover { background-color: #2b2b2b; }
+    .result img { max-width: 100%; border-radius: 12px; margin-top: 1rem; display: block; margin-left: auto; margin-right: auto; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <a href="{% url 'game_list' %}"><strong>🎮 GameForge</strong></a>
+  </div>
+  <nav>
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}">Tableau de bord</a>
+      <a href="{% url 'create_game' %}">Créer un jeu</a>
+      <form action="{% url 'logout' %}" method="post" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" style="background:none; border:none; color:#eee; cursor:pointer; font: inherit; padding: 0; margin: 0 1rem; text-decoration: underline;">Déconnexion</button>
+      </form>
+    {% else %}
+      <a href="/accounts/login/">Connexion</a>
+      <a href="/accounts/register/">Inscription</a>
+    {% endif %}
+  </nav>
+</header>
+
+<div class="container">
+  <h1>✨ Créer un nouveau jeu</h1>
+  <p class="desc">Remplis le formulaire ci-dessous et laisse l’IA générer ton univers de jeu !</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">🚀 Générer le jeu</button>
+  </form>
+
+  {% if project %}
+  <div class="result">
+    <h2>🎯 Résultat du jeu généré</h2>
+
+    <div class="section">
+      <h3>🌍 Univers</h3>
+      <pre>{{ project.world_description }}</pre>
+    </div>
+
+    <div class="section">
+      <h3>📖 Scénario</h3>
+      <pre>{{ project.scenario }}</pre>
+    </div>
+
+    <div class="section">
+      <h3>🧙 Personnages</h3>
+      {% if characters_list %}
+      <table>
+        <thead>
+          <tr><th>Nom</th><th>Rôle</th><th>Capacités</th></tr>
+        </thead>
+        <tbody>
+          {% for char in characters_list %}
+          <tr>
+            <td>{{ char.name }}</td>
+            <td>{{ char.role }}</td>
+            <td>{{ char.abilities }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <pre>{{ project.characters }}</pre>
+      {% endif %}
+    </div>
+
+    {% if project.character_image %}
+      <img src="{{ project.character_image.url }}" alt="Image du jeu">
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <a class="back-link" href="{% url 'game_list' %}">← Retour à la liste des jeux</a>
+</div>
+
+</body>
+</html>

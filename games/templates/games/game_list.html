@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>GameForge – Jeux publics</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #eee;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #1f1f1f;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header a {
+            color: #eee;
+            text-decoration: none;
+            margin: 0 1rem;
+        }
+        header a:hover {
+            text-decoration: underline;
+        }
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 1rem;
+        }
+        h1 {
+            color: #f2a900;
+        }
+        .game-card {
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .game-card h2 {
+            margin: 0;
+            color: #f2a900;
+        }
+        .game-card p {
+            margin: 0.3rem 0;
+            color: #ccc;
+        }
+        .no-games {
+            text-align: center;
+            padding: 2rem;
+            background-color: #1e1e1e;
+            border-radius: 12px;
+        }
+        .btn-create {
+            display: inline-block;
+            background-color: #f2a900;
+            color: #000;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .btn-create:hover {
+            background-color: #ffbb33;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <a href="{% url 'game_list' %}"><strong>🎮 GameForge</strong></a>
+    </div>
+    <nav>
+        {% if user.is_authenticated %}
+            <span>Bonjour, {{ user.username }} !</span>
+            <a href="{% url 'create_game' %}">Créer un jeu</a>
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" style="
+                background:none;
+                border:none;
+                color:#eee;
+                cursor:pointer;
+                font: inherit;
+                padding: 0;
+                margin: 0 1rem;
+                text-decoration: underline;
+            ">
+                Déconnexion
+            </button>
+            </form>
+        {% else %}
+            <a href="/accounts/login/">Connexion</a>
+            <a href="/accounts/register/">Inscription</a>
+        {% endif %}
+    </nav>
+</header>
+
+<div class="container">
+    <h1>🌍 Jeux publics générés par la communauté</h1>
+    <p><a class="btn-create" href="{% url 'create_game' %}">+ Créer un nouveau jeu</a></p>
+
+    {% if projects %}
+        {% for game in projects %}
+        <div class="game-card">
+            <h2><a href="{% url 'game_detail' game.slug %}" style="color:inherit;">{{ game.title }}</a></h2>
+            <p><strong>Genre :</strong> {{ game.genre }}</p>
+            <p><strong>Ambiance :</strong> {{ game.ambiance }}</p>
+            <p><strong>Auteur :</strong> {{ game.owner.username }}</p>
+            <a href="{% url 'game_detail' game.slug %}" style="color:#f2a900;">Voir les détails →</a>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-games">
+            <p>Aucun jeu public pour le moment 😢</p>
+            <p><a class="btn-create" href="{% url 'create_game' %}">Sois le premier à en créer un !</a></p>
+        </div>
+    {% endif %}
+</div>
+
+</body>
+</html>

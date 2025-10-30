@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ project.title }} – GameForge</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: #eee;
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #1f1f1f;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header a {
+      color: #eee;
+      text-decoration: none;
+      margin: 0 1rem;
+    }
+
+    header a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      background-color: #1e1e1e;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+
+    h1 { color: #f2a900; text-align: center; margin-bottom: 0.5rem; }
+    h2, h3 { color: #ffbb33; margin-top: 1.5rem; }
+    p, li { line-height: 1.5; }
+
+    pre {
+      white-space: pre-wrap;
+      background-color: #1a1a1a;
+      padding: 1rem;
+      border-radius: 8px;
+      color: #eee;
+      font-size: 0.95rem;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      margin: 1rem auto;
+      border-radius: 12px;
+    }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 2rem;
+      color: #f2a900;
+      text-decoration: none;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    /* Section personnages type cartes */
+    .characters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .character-card {
+      background-color: #2b2b2b;
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+      transition: transform 0.2s ease;
+    }
+
+    .character-card:hover {
+      transform: scale(1.03);
+    }
+
+    .character-card h4 {
+      margin: 0 0 0.5rem 0;
+      color: #f2a900;
+    }
+
+    .character-card p {
+      margin: 0.3rem 0;
+      color: #ddd;
+      font-size: 0.9rem;
+    }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="{% url 'game_list' %}"><strong>🎮 GameForge</strong></a>
+</header>
+
+<div class="container">
+  <h1>{{ project.title }}</h1>
+  <p><strong>Genre :</strong> {{ project.genre }}</p>
+  <p><strong>Ambiance :</strong> {{ project.ambiance }}</p>
+
+  <h3>🌍 Univers</h3>
+  <pre>{{ project.world_description }}</pre>
+
+  <h3>📖 Scénario</h3>
+  <pre>{{ project.scenario }}</pre>
+
+  <h3>🧙 Personnages</h3>
+  {% if characters_list %}
+  <div class="characters-grid">
+    {% for char in characters_list %}
+    <div class="character-card">
+      <h4>{{ char.name }}</h4>
+      <p><strong>Rôle :</strong> {{ char.role }}</p>
+      <p><strong>Capacités :</strong> {{ char.abilities }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <pre>{{ project.characters }}</pre>
+  {% endif %}
+
+  {% if project.character_image %}
+    <h3>Illustration</h3>
+    <img src="{{ project.character_image.url }}" alt="Illustration du jeu">
+  {% elif project.images %}
+    <h3>Illustration</h3>
+    <img src="{{ project.images.0.url }}" alt="Illustration du jeu">
+  {% endif %}
+
+  <a class="back-link" href="{% url 'game_list' %}">← Retour à la liste des jeux</a>
+</div>
+
+</body>
+</html>
